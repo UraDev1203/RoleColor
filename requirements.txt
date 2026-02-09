@@ -1,0 +1,13 @@
+# RoleColorAI - Requirements
+
+# Core dependencies
+# No external dependencies required for basic functionality
+
+# Optional: For LLM-based summary rewriting
+openai>=1.0.0
+python-dotenv>=1.0.0
+
+# Optional: For enhanced NLP (not required for this assignment)
+# spacy>=3.4.0
+# nltk>=3.8
+

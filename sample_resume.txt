@@ -1,0 +1,25 @@
+SOFTWARE ENGINEER
+
+SUMMARY
+Software engineer with 2 years of experience in backend development and APIs. 
+Worked on scalable microservices architecture and RESTful API design. 
+Collaborated with cross-functional teams to deliver features on tight deadlines. 
+Strong focus on code quality, testing, and documentation. 
+Experience with Python, Java, and cloud infrastructure.
+
+EXPERIENCE
+
+Backend Engineer | TechCorp Inc. | 2022 - Present
+- Designed and implemented scalable microservices architecture supporting 1M+ users
+- Developed RESTful APIs with focus on performance and reliability
+- Collaborated with product, design, and frontend teams to deliver features
+- Wrote comprehensive unit tests and integration tests
+- Maintained and improved existing codebase with focus on best practices
+- Participated in code reviews and mentored junior developers
+
+EDUCATION
+Bachelor of Science in Computer Science | State University | 2020-2022
+
+SKILLS
+Python, Java, REST APIs, Microservices, Docker, AWS, PostgreSQL, Git, Testing, Documentation
+
