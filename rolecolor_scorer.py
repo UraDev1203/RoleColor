@@ -5,8 +5,8 @@ This module scores resumes across the four RoleColor traits based on keyword pre
 """
 
 import re
-from typing import Dict
-from rolecolor_keywords import ROLE_COLOR_KEYWORDS
+from typing import Dict, Optional
+from rolecolor_keywords import ROLE_COLOR_KEYWORDS, get_all_keywords
 
 
 def normalize_text(text: str) -> str:
@@ -51,21 +51,31 @@ def count_keyword_matches(text: str, keywords: list) -> int:
     return len(found_keywords)
 
 
-def score_resume(text: str) -> Dict[str, float]:
+def score_resume(text: str, keywords_dict: Optional[Dict[str, list]] = None) -> Dict[str, float]:
     """
     Score a resume across all four RoleColors.
     
     Args:
         text: Raw resume text
+        keywords_dict: Optional dictionary of keywords to use (if None, uses fixed keywords)
     
     Returns:
         Dictionary mapping RoleColor names to normalized scores (0.0 to 1.0)
     """
+    # Use provided keywords or fall back to fixed keywords
+    if keywords_dict is None:
+        keywords_dict = ROLE_COLOR_KEYWORDS
+    else:
+        # Ensure we have all four RoleColors
+        for role in ROLE_COLOR_KEYWORDS.keys():
+            if role not in keywords_dict or not keywords_dict[role]:
+                keywords_dict[role] = ROLE_COLOR_KEYWORDS[role]
+    
     normalized_text = normalize_text(text)
     raw_scores = {}
     
     # Count keyword matches for each RoleColor
-    for role_color, keywords in ROLE_COLOR_KEYWORDS.items():
+    for role_color, keywords in keywords_dict.items():
         match_count = count_keyword_matches(normalized_text, keywords)
         # Normalize by total number of keywords (to account for different keyword list sizes)
         # Add small smoothing factor to avoid zero scores
@@ -76,7 +86,7 @@ def score_resume(text: str) -> Dict[str, float]:
     
     if total_score == 0:
         # If no matches found, return equal distribution
-        return {role: 0.25 for role in ROLE_COLOR_KEYWORDS.keys()}
+        return {role: 0.25 for role in keywords_dict.keys()}
     
     normalized_scores = {
         role: score / total_score 

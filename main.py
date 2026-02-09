@@ -19,6 +19,7 @@ except ImportError:
 
 from rolecolor_scorer import score_resume, get_dominant_rolecolor
 from resume_rewriter import rewrite_summary
+from rolecolor_keywords import extract_keywords_from_openai, ROLE_COLOR_KEYWORDS
 
 
 def load_resume_text(filepath: str) -> str:
@@ -149,11 +150,37 @@ def main():
     print("="*60)
     print(original_summary)
     
+    # Extract keywords from OpenAI (if API key available)
+    print("\n" + "="*60)
+    print("EXTRACTING KEYWORDS...")
+    print("="*60)
+    api_key = os.getenv("OPENAI_API_KEY")
+    dynamic_keywords = None
+    
+    if api_key and api_key.strip():
+        print("Using OpenAI to extract RoleColor keywords from resume...")
+        dynamic_keywords = extract_keywords_from_openai(resume_text)
+        if dynamic_keywords:
+            print("[SUCCESS] Successfully extracted keywords from OpenAI")
+            print("\nExtracted Keywords:")
+            print("-" * 60)
+            for role_color, keywords in dynamic_keywords.items():
+                print(f"{role_color:12s}: {len(keywords)} keywords")
+                # Show first 5 keywords as preview
+                preview = ", ".join(keywords[:5])
+                if len(keywords) > 5:
+                    preview += f" ... (+{len(keywords) - 5} more)"
+                print(f"             Preview: {preview}")
+        else:
+            print("[WARNING] OpenAI keyword extraction failed, using fixed keywords")
+    else:
+        print("No OpenAI API key found, using fixed keyword groups")
+    
     # Score resume
     print("\n" + "="*60)
     print("SCORING RESUME...")
     print("="*60)
-    scores = score_resume(resume_text)
+    scores = score_resume(resume_text, keywords_dict=dynamic_keywords)
     
     # Display scores
     print("\nRoleColor Score Distribution:")
@@ -196,6 +223,20 @@ def main():
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write("RoleColorAI - Resume Analysis Results\n")
         f.write("="*60 + "\n\n")
+        f.write("KEYWORD SOURCE:\n")
+        f.write("-"*60 + "\n")
+        if dynamic_keywords:
+            f.write("Dynamic keywords extracted from OpenAI\n")
+            f.write("\nExtracted Keywords:\n")
+            for role_color, keywords in dynamic_keywords.items():
+                f.write(f"{role_color:12s}: {len(keywords)} keywords\n")
+                f.write(f"             {', '.join(keywords[:10])}")
+                if len(keywords) > 10:
+                    f.write(f" ... (+{len(keywords) - 10} more)")
+                f.write("\n")
+        else:
+            f.write("Fixed keyword groups (fallback)\n")
+        f.write("\n" + "="*60 + "\n\n")
         f.write("ORIGINAL SUMMARY:\n")
         f.write("-"*60 + "\n")
         f.write(original_summary + "\n\n")

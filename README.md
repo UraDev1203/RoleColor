@@ -28,35 +28,49 @@ RoleColor/
 
 ### Part 1: RoleColor Keyword Framework
 
-I created keyword mappings based on:
+The system supports two approaches for keyword extraction:
 
-1. **Common resume language patterns** - Terms frequently used to describe different work styles
-2. **Leadership and teamwork literature** - Standard terminology for team roles
-3. **Practical intuition** - Keywords that recruiters and hiring managers recognize
+1. **Dynamic Keyword Extraction (Primary)**: Uses OpenAI to analyze the resume and extract relevant keywords for each RoleColor trait
+   - Analyzes the specific resume content
+   - Extracts 15-25 keywords per RoleColor that are actually present in the resume
+   - Provides more accurate, context-specific scoring
+   - Requires OpenAI API key
 
-**Keyword Selection Rationale:**
+2. **Fixed Keyword Groups (Fallback)**: Predefined keyword mappings based on:
+   - Common resume language patterns
+   - Leadership and teamwork literature
+   - Practical intuition from recruiters and hiring managers
 
-- **Builder**: Focus on innovation, strategy, architecture, and creation verbs (build, design, architect, pioneer)
-- **Thriver**: Emphasis on performance under pressure, ownership, deadlines, and results (fast-paced, deliver, exceed, ownership)
+**Fixed Keyword Selection Rationale:**
+
+- **Builder**: Innovation, strategy, architecture, and creation verbs (build, design, architect, pioneer)
+- **Thriver**: Performance under pressure, ownership, deadlines, and results (fast-paced, deliver, exceed, ownership)
 - **Enabler**: Collaboration, communication, and facilitation terms (collaborate, coordinate, bridge, facilitate)
 - **Supportee**: Reliability, quality, and process-oriented language (reliable, maintain, quality, documentation)
 
-Each keyword list contains 20-30 terms to provide sufficient coverage while maintaining specificity.
+The system automatically uses dynamic keywords if an OpenAI API key is available, otherwise falls back to fixed keywords.
 
 ### Part 2: Resume RoleColor Scoring
 
 The scoring algorithm:
 
-1. **Text Normalization**: Converts text to lowercase and handles punctuation
-2. **Keyword Matching**: Uses word boundary regex to find exact keyword matches (avoiding partial matches)
-3. **Raw Scoring**: Counts unique keywords found per RoleColor, normalized by total keywords in that category
-4. **Probability Distribution**: Normalizes scores to sum to 1.0, creating a probability distribution
+1. **Keyword Extraction**: 
+   - If OpenAI API key is available: Dynamically extracts keywords from the resume using GPT-3.5-turbo
+   - Otherwise: Uses predefined fixed keyword groups
+2. **Text Normalization**: Converts text to lowercase and handles punctuation
+3. **Keyword Matching**: Uses word boundary regex to find exact keyword matches (avoiding partial matches)
+4. **Raw Scoring**: Counts unique keywords found per RoleColor, normalized by total keywords in that category
+5. **Probability Distribution**: Normalizes scores to sum to 1.0, creating a probability distribution
 
 **Scoring Logic:**
 - Each keyword match contributes to the raw score
 - Scores are normalized by keyword list size to account for different list lengths
 - Final normalization ensures scores sum to 1.0 (probability distribution)
 - If no keywords found, returns equal distribution (0.25 each)
+
+**Dynamic vs Fixed Keywords:**
+- Dynamic keywords are tailored to each resume, providing more accurate scoring
+- Fixed keywords provide consistent baseline scoring when API is unavailable
 
 ### Part 3: Resume Summary Rewrite
 
